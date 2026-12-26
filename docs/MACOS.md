@@ -31,7 +31,7 @@ command -v python3.12 node npm ffmpeg ffprobe
 
 Substitute `python3.12` for `python` in the commands in the main README. If a command is not found, check that the `brew shellenv` line matches `brew --prefix` and that you opened a new terminal after adding it.
 
-Then download and extract the standalone ZIP outside any repository checkout and follow the main README, using new absolute paths for the sample workspace and render output:
+Then download and extract the [v1.0.0 standalone ZIP](https://github.com/aliibtisam1001/reel-editor-skill/releases/download/v1.0.0/reel-editor-skill-1.0.0.zip) outside any repository checkout and follow the main README, using new absolute paths for the sample workspace and render output:
 
 ```sh
 python3.12 "<extracted-folder>/reel-editor/scripts/reel.py" setup
@@ -45,6 +45,8 @@ python3.12 "<extracted-folder>/reel-editor/scripts/reel.py" render "<new-sample-
 
 Evidence: [GitHub Actions run 51942576876](https://github.com/ShashankS1011/reel-editor-skill/actions/runs/51942576876) in a contributor fork. The temporary workflow downloaded the public `reel-editor-skill-1.0.0.zip` release asset, extracted it outside a checkout, and ran the synthetic sample only.
 
+The downloaded ZIP's SHA-256 was `9433fc1e3aacd0835f5d91f5c816ed07da91ae39f87558292aabdda276b5e527`, matching the released package. That package pins HyperFrames **0.10.65**.
+
 | Item | Tested value |
 |---|---|
 | Mode | Cloud (GitHub-hosted `macos-26` runner), CLI-only |
@@ -55,10 +57,10 @@ Evidence: [GitHub Actions run 51942576876](https://github.com/ShashankS1011/reel
 | Python | 3.12.16 (`/opt/homebrew/bin/python3.12`) |
 | Node.js / npm | v26.15.0 / 11.21.3 (`/opt/homebrew/bin/node`, `/opt/homebrew/bin/npm`) |
 | FFmpeg / ffprobe | 9.1 / 9.1 (`/opt/homebrew/bin/ffmpeg`, `/opt/homebrew/bin/ffprobe`) |
-| Chrome | Preinstalled `/Applications/Google Chrome.app`; `doctor` reported `chrome: true` |
+| Pre-existing Chrome | `/Applications/Google Chrome.app` existed before setup; `doctor` does not check browsers |
 | Skill | Public standalone ZIP, v1.0.0 |
 
-Results, all with exit code 0: `setup`, `doctor`, `sample`, `verify`, and `render`. `doctor` reported Python 3.12.16, Node v26.15.0, FFmpeg/ffprobe present, HyperFrames 0.7.87, Chrome present, and `ready: true`; optional `faster-whisper` was not installed. `verify` reported `check_ok: true`, contrast 25/25, and 6 snapshots. The rendered synthetic sample probed as H.264, 1080x1920, 30 fps, 12.000 seconds, 1,007,575 bytes.
+Results, all with exit code 0: `setup`, `doctor`, `sample`, `verify`, and `render`. `doctor` reported `ok: true`, Python 3.12.16, Node v26.15.0, FFmpeg/ffprobe paths, and the installed skill-local HyperFrames CLI path. Browser operation was demonstrated by successful verification and rendering, rather than a `doctor` browser check. Optional speech tools and models were not checked or exercised. `verify` reported `check_ok: true`, contrast 25/25, and 6 snapshots. The rendered synthetic sample probed as H.264, 1080x1920, 30 fps, 12.000 seconds, 1,007,575 bytes.
 
 ### Limits of this test
 
