@@ -162,6 +162,8 @@ command when the agent cannot inspect audio directly.
 
 ## Try it without your own video
 
+For a step by step version with expected files and safety notes, see the [demo walkthrough](docs/DEMO_WALKTHROUGH.md).
+
 After setup, test your standalone installation from any working directory.
 Replace `<skill_dir>` with the installed skill's absolute path, and `<work_dir>`
 and `<output.mp4>` with **new absolute paths** in your video workspace:
