@@ -30,7 +30,7 @@ the pacing to the words and framing, and respects requests for minimal motion.
 On Windows, enable **Add Python to PATH** in the Python installer. Make sure the
 folder containing `ffmpeg` and `ffprobe` is also on PATH. Reopen your terminal
 after installation. If your system uses `python3`, substitute it for `python`
-throughout this guide.
+throughout this guide. On macOS, see the [tested Homebrew setup](docs/MACOS.md) and substitute `python3.12` for `python`.
 
 The agent needs local file access and permission to run commands. For speech,
 it needs audio-inspection tools, a timed transcript, or a local transcription
