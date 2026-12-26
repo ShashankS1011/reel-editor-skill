@@ -28,7 +28,7 @@ This copies the fictional sample project into `<work_dir>/hf_app`. The copied pr
 ## Verify the sample
 
 ```bash
-python "<skill_dir>/scripts/reel.py" verify "<work_dir>"
+python "<skill_dir>/scripts/reel.py" verify "<work_dir>" "0.2,2,4.5,7.5,10.5"
 ```
 
 Verify checks lint, runtime, layout, motion, and contrast. It writes `<work_dir>/check-report.json` and captures snapshots under `<work_dir>/hf_app/snapshots/`. Open the contact sheet in that snapshots folder and inspect every frame. Look for clipped captions, overlapping text, empty frames, and a presenter who sits outside the frame. If you change the composition, run verify again and inspect the new contact sheet.
