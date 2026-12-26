@@ -3,7 +3,7 @@ name: macOS standalone verification (temporary)
 on:
   workflow_dispatch:
   push:
-  branches: [docs/tested-macos-setup]
+    branches: [docs/tested-macos-setup]
 
 permissions:
   contents: read
