@@ -62,7 +62,7 @@ jobs:
         run: |
           set -euxo pipefail
           mkdir -p "$RUNNER_TEMP/skill-install" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/renders"
-          curl -fL "https://github.com/aliibtisam1001/reel-editor-skill/releases/download/v1.0.0/reel-editor-skill.zip" -o "$RUNNER_TEMP/reel-editor-skill.zip"
+          curl -fL "https://github.com/aliibtisam1001/reel-editor-skill/releases/download/v1.0.0/reel-editor-skill-1.0.0.zip" -o "$RUNNER_TEMP/reel-editor-skill.zip"
           shasum -a 256 "$RUNNER_TEMP/reel-editor-skill.zip" | tee "$RUNNER_TEMP/evidence/zip-sha256.txt"
           unzip -q "$RUNNER_TEMP/reel-editor-skill.zip" -d "$RUNNER_TEMP/skill-install"
           find "$RUNNER_TEMP/skill-install" -maxdepth 3 -type f | sort
