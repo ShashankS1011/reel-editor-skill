@@ -10,38 +10,39 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-latest
+    runs-on: macos-15
     timeout-minutes: 35
     steps:
-      - name: Environment
+      - name: Environment before install
         shell: bash
         run: |
           set -x
           sw_vers
           uname -a
           uname -m
-          echo "SHELL=$SHELL"
-          echo "HOME=$HOME"
-          echo "RUNNER_OS=$RUNNER_OS RUNNER_ARCH=$RUNNER_ARCH ImageOS=$ImageOS ImageVersion=$ImageVersion"
+          echo "SHELL=$SHELL HOME=$HOME RUNNER_OS=$RUNNER_OS RUNNER_ARCH=$RUNNER_ARCH ImageOS=$ImageOS ImageVersion=$ImageVersion"
           brew --version
           brew --prefix
+          brew list --versions python@3.12 node ffmpeg || true
           command -v python3 || true
           command -v python || true
           command -v node || true
           command -v ffmpeg || true
+          ls -d "/Applications/Google Chrome.app" || true
 
       - name: Install prerequisites with Homebrew
         shell: bash
         run: |
-          set -x
+          set -euxo pipefail
           brew install python@3.12 node ffmpeg
+          echo "eval \"\$($(brew --prefix)/bin/brew shellenv)\"" >> "$HOME/.zprofile"
+          cat "$HOME/.zprofile"
 
       - name: Versions in a fresh login shell
         shell: bash
         run: |
-          bash -lc '
+          zsh -lc '
             set -x
-            eval "$(/opt/homebrew/bin/brew shellenv)"
             sw_vers
             uname -m
             python3.12 --version
@@ -49,6 +50,7 @@ jobs:
             node --version
             command -v node
             npm --version
+            command -v npm
             ffmpeg -version | head -n 1
             command -v ffmpeg
             ffprobe -version | head -n 1
@@ -59,35 +61,34 @@ jobs:
         shell: bash
         run: |
           set -euxo pipefail
-          mkdir -p "$RUNNER_TEMP/skill-install" "$RUNNER_TEMP/sample-workspace" "$RUNNER_TEMP/evidence"
+          mkdir -p "$RUNNER_TEMP/skill-install" "$RUNNER_TEMP/evidence" "$RUNNER_TEMP/renders"
           curl -fL "https://github.com/aliibtisam1001/reel-editor-skill/releases/download/v1.0.0/reel-editor-skill.zip" -o "$RUNNER_TEMP/reel-editor-skill.zip"
           shasum -a 256 "$RUNNER_TEMP/reel-editor-skill.zip" | tee "$RUNNER_TEMP/evidence/zip-sha256.txt"
           unzip -q "$RUNNER_TEMP/reel-editor-skill.zip" -d "$RUNNER_TEMP/skill-install"
           find "$RUNNER_TEMP/skill-install" -maxdepth 3 -type f | sort
           test -f "$RUNNER_TEMP/skill-install/reel-editor/SKILL.md"
-          test -f "$RUNNER_TEMP/skill-install/reel-editor/scripts/reel_editor.py"
+          test -f "$RUNNER_TEMP/skill-install/reel-editor/scripts/reel.py"
 
-      - name: Doctor, sample, verify and render synthetic sample
+      - name: Setup, doctor, sample, verify and render synthetic sample
         shell: bash
         run: |
-          bash -lc '
+          zsh -lc '
             set -u
-            eval "$(/opt/homebrew/bin/brew shellenv)"
-            CLI="$RUNNER_TEMP/skill-install/reel-editor/scripts/reel_editor.py"
+            CLI="$RUNNER_TEMP/skill-install/reel-editor/scripts/reel.py"
             WS="$RUNNER_TEMP/sample-workspace"
             EV="$RUNNER_TEMP/evidence"
-            echo "== doctor =="
-            python3.12 "$CLI" doctor --json 2>&1 | tee "$EV/doctor.json"
-            echo "doctor_exit=${PIPESTATUS[0]}" | tee "$EV/doctor-exit.txt"
-            echo "== sample =="
-            python3.12 "$CLI" sample --output-dir "$WS" 2>&1 | tee "$EV/sample.log"
-            echo "sample_exit=${PIPESTATUS[0]}" | tee "$EV/sample-exit.txt"
-            echo "== verify =="
-            python3.12 "$CLI" verify "$WS" --json 2>&1 | tee "$EV/verify.json"
-            echo "verify_exit=${PIPESTATUS[0]}" | tee "$EV/verify-exit.txt"
-            echo "== render =="
-            python3.12 "$CLI" render "$WS" --output "$WS/renders/sample-reel.mp4" 2>&1 | tee "$EV/render.log"
-            echo "render_exit=${PIPESTATUS[0]}" | tee "$EV/render-exit.txt"
+            run_step() {
+              name="$1"; shift
+              echo "== $name =="
+              "$@" 2>&1 | tee "$EV/$name.log"
+              code=${pipestatus[1]}
+              echo "${name}_exit=$code" | tee "$EV/$name-exit.txt"
+            }
+            run_step setup python3.12 "$CLI" setup
+            run_step doctor python3.12 "$CLI" doctor
+            run_step sample python3.12 "$CLI" sample "$WS"
+            run_step verify python3.12 "$CLI" verify "$WS" "0.2,2,4.5,7.5,10.5"
+            run_step render python3.12 "$CLI" render "$WS" "$RUNNER_TEMP/renders/sample-reel.mp4"
             echo "== workspace files =="
             find "$WS" -type f -print | sort
           '
@@ -95,10 +96,9 @@ jobs:
       - name: Probe rendered output
         shell: bash
         run: |
-          bash -lc '
-            set -euxo pipefail
-            eval "$(/opt/homebrew/bin/brew shellenv)"
-            OUT="$RUNNER_TEMP/sample-workspace/renders/sample-reel.mp4"
+          zsh -lc '
+            set -eux
+            OUT="$RUNNER_TEMP/renders/sample-reel.mp4"
             test -s "$OUT"
             ls -lh "$OUT"
             shasum -a 256 "$OUT"
@@ -112,5 +112,5 @@ jobs:
           name: macos-standalone-evidence
           path: |
             ${{ runner.temp }}/evidence/
-            ${{ runner.temp }}/sample-workspace/renders/sample-reel.mp4
+            ${{ runner.temp }}/renders/sample-reel.mp4
           if-no-files-found: warn
