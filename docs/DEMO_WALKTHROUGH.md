@@ -4,23 +4,23 @@ This guide reproduces the bundled sample from the public skill ZIP. The sample l
 
 ## Before you start
 
-Install Python 3.10 or newer, Node.js 22.19 or newer, and FFmpeg. Download the [v1.0.0 skill ZIP](https://github.com/aliibtisam1001/reel-editor-skill/releases/download/v1.0.0/reel-editor-skill-1.0.0.zip) and extract it.
+Install Python 3.10 or newer, Node.js 22.19 or newer, and FFmpeg with FFprobe on PATH. Download the [v1.0.0 skill ZIP](https://github.com/aliibtisam1001/reel-editor-skill/releases/download/v1.0.0/reel-editor-skill-1.0.0.zip) and extract it. The ZIP contains a `reel-editor/` folder. Confirm that `SKILL.md` sits directly inside that folder.
 
-In the commands below, replace `<skill_dir>` with the path to the extracted skill folder. Replace `<work_dir>` with the path to a new folder for generated files. Keep each path in quotes when it contains spaces. On Windows, use `py -3` instead of `python` when the `python` command is not available.
+In the commands below, replace `<skill_dir>` with the absolute path to the extracted `reel-editor/` folder. Replace `<work_dir>` and `<output.mp4>` with new absolute paths in a workspace you can write to. Keep each path in quotes when it contains spaces. If your system uses `python3`, substitute it for `python` throughout this guide.
 
 ## Set up and check the tools
 
 ```bash
-python "<skill_dir>/scripts/reel.py" setup --skill-dir "<skill_dir>" --work-dir "<work_dir>"
-python "<skill_dir>/scripts/reel.py" doctor --skill-dir "<skill_dir>" --work-dir "<work_dir>"
+python "<skill_dir>/scripts/reel.py" setup
+python "<skill_dir>/scripts/reel.py" doctor
 ```
 
-Setup prepares the pinned HyperFrames tooling in the work folder. Doctor checks the required tools and paths. Resolve anything doctor reports as missing before you continue.
+Setup installs the pinned HyperFrames CLI inside the skill folder, so that folder must be writable. Check that doctor reports `"ok": true`. Resolve anything doctor reports as missing before you continue.
 
 ## Create the sample project
 
 ```bash
-python "<skill_dir>/scripts/reel.py" sample --skill-dir "<skill_dir>" --work-dir "<work_dir>"
+python "<skill_dir>/scripts/reel.py" sample "<work_dir>"
 ```
 
 This copies the fictional sample project into `<work_dir>/hf_app`. The copied project is the composition that the next commands check and render.
@@ -28,24 +28,26 @@ This copies the fictional sample project into `<work_dir>/hf_app`. The copied pr
 ## Verify the sample
 
 ```bash
-python "<skill_dir>/scripts/reel.py" verify --work-dir "<work_dir>"
+python "<skill_dir>/scripts/reel.py" verify "<work_dir>"
 ```
 
-Verify checks lint, runtime, layout, motion, and contrast. It also writes a check report and captures snapshots. Open the contact sheet in `<work_dir>/hf_app/snapshots/` and inspect every frame. Look for clipped captions, overlapping text, empty frames, and a presenter who sits outside the frame. If you change the composition, run verify again and inspect the new contact sheet.
+Verify checks lint, runtime, layout, motion, and contrast. It writes `<work_dir>/check-report.json` and captures snapshots under `<work_dir>/hf_app/snapshots/`. Open the contact sheet in that snapshots folder and inspect every frame. Look for clipped captions, overlapping text, empty frames, and a presenter who sits outside the frame. If you change the composition, run verify again and inspect the new contact sheet.
 
 ## Render the sample
 
 ```bash
-python "<skill_dir>/scripts/reel.py" render --work-dir "<work_dir>" --output sample.mp4
+python "<skill_dir>/scripts/reel.py" render "<work_dir>" "<output.mp4>"
 ```
 
-Open `sample.mp4` from the folder where you ran the command. Check the start, middle, and end. The picture should be vertical, the captions should stay readable, and the zooms and animations should play without blank frames. Silence is expected because the bundled sample has no spoken audio.
+Open the MP4 at the output path you chose. Check the start, middle, and end. The picture should be 1080 x 1920 at 30 fps, the captions should stay readable, and the zooms and animations should play without blank frames. Silence is expected because the bundled sample has no spoken audio. The render also writes `<work_dir>/render-report.json`, which confirms the output dimensions and frame rate.
 
 ## Expected files
 
 1. `<work_dir>/hf_app/` contains the copied sample project.
-2. `<work_dir>/hf_app/snapshots/` contains the snapshots and contact sheet from verify.
-3. `sample.mp4` appears in the folder where you ran the render command.
+2. `<work_dir>/check-report.json` contains the verify report.
+3. `<work_dir>/hf_app/snapshots/` contains the snapshots and contact sheet from verify.
+4. `<work_dir>/render-report.json` contains the render report.
+5. The MP4 appears at the output path you chose.
 
 Keep generated videos, recordings, and snapshots out of Git.
 
